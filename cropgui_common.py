@@ -148,12 +148,8 @@ class CropTask(object):
             else:
                 rotation = "none"
 
-            # Copy file if no cropping or rotation.
-            if (r + b - l - t) == (image.width + image.height) and rotation == "none":
-                command = ["nice", "cp", image_name, target]
-                if platform.system() == 'Windows': command = ["copy", image_name, target]
             # JPEG crop uses jpegtran
-            elif image.format == "JPEG" or image.format == "MPO":
+            if image.format == "JPEG" or image.format == "MPO":
                 command = ["nice", "jpegtran"]
                 if platform.system() == 'Windows': command = ["jpegtran"]
                 if rotation != "none":
