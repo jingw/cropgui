@@ -364,7 +364,7 @@ class App:
                 continue
             image_type = image.format.lower() if image.format else "png"
             drag.image = thumbnail
-            drag.rotation = 1
+            assert drag.rotation == 1
             rotation = image_rotation(image)
             drag.original_rotation = rotation   # Needed by zoom()
             if rotation in (3,6,8):
