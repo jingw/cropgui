@@ -16,7 +16,6 @@
 from collections import namedtuple
 
 from PIL import Image
-from PIL import ImageFilter
 from PIL import ImageDraw
 import platform
 import subprocess
@@ -242,8 +241,7 @@ class DragManagerBase(object):
         else:
             image_rgb = image
         mult = len(image_rgb.mode) # replicate filter for L, RGB, RGBA
-        self.blurred = image_rgb.copy().filter(
-            ImageFilter.SMOOTH_MORE).point([x//2 for x in range(256)] * mult)
+        self.blurred = image_rgb.copy().point([x//2 for x in range(256)] * mult)
         self.xor = image_rgb.copy().point([x ^ 128 for x in range(256)] * mult)
         self.image_set()
         self.render()
