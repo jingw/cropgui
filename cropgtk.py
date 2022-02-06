@@ -305,13 +305,15 @@ def get_pointer(widget):
     return window.get_device_position(pointer)
 
 class App:
-    def __init__(self, *, round_right_and_bottom=False, files=[]):
+    def __init__(self, *, round_right_and_bottom=False, files=[], forced_width=None, forced_height=None):
         self.round_right_and_bottom = round_right_and_bottom
         self.files = files
         self.builder = gtk.Builder()
         self.builder.add_from_file(gladefile)
         #self.glade = gtk.glade.XML(gladefile)
         self.drag = DragManager(self)
+        self.drag.forced_width = forced_width
+        self.drag.forced_height = forced_height
         self.task = CropTask(self)
         self.dirchooser = None
         self['window1'].set_title(_("CropGTK"))
@@ -446,10 +448,17 @@ class App:
 
 parser = argparse.ArgumentParser(description="Losslessly crop images")
 parser.add_argument("-round-rb", default=False, action="store_true", dest="round_right_and_bottom", help="Round the right and bottom coordinates to MCU boundaries")
+parser.add_argument("-W", "--width", type=int)
+parser.add_argument("-H", "--height", type=int)
 parser.add_argument('files', metavar='FILE', nargs='*', type=str, help="Files to be cropped")
 args = parser.parse_args()
 
-app = App(round_right_and_bottom=args.round_right_and_bottom, files=args.files)
+app = App(
+    round_right_and_bottom=args.round_right_and_bottom,
+    forced_width=args.width,
+    forced_height=args.height,
+    files=args.files,
+)
 try:
     app.run()
 finally:

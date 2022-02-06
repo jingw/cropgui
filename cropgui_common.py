@@ -197,7 +197,9 @@ class DragManagerBase(object):
         self.left = self.right = self.top = self.bottom = 0
         self.prev_w = self.prev_h = 0
         self.prev_top = self.prev_bottom = 0
-        self.prev_left = self=prev_right = 0
+        self.prev_left = self.prev_right = 0
+        self.forced_width = None
+        self.forced_height = None
 
     def save_prev_crop(self):
         self.prev_w = self.w
@@ -231,8 +233,8 @@ class DragManagerBase(object):
         self._image = image = self.apply_rotation(self._orig_image)
         # If new image size matches previous image size then preserve previous crop rect
         if self.w == 0 or self.w != self.prev_w or self.h != self.prev_h:
-            self.top, self.bottom = self.fix(0, self.h, self.h, self.round_y, self.rotation in (3, 8))
-            self.left, self.right = self.fix(0, self.w, self.w, self.round_x, self.rotation in (3, 6))
+            self.top, self.bottom = self.fix(0, self.h, self.h, self.round_y, self.rotation in (3, 8), self.forced_height)
+            self.left, self.right = self.fix(0, self.w, self.w, self.round_x, self.rotation in (3, 6), self.forced_width)
         else:
             self.top, self.bottom = self.prev_top, self.prev_bottom
             self.left, self.right = self.prev_left, self.prev_right
@@ -251,12 +253,13 @@ class DragManagerBase(object):
     # AND the image size is not a multiple of the iMCU for that axis,  
     # the code below "autocrops" the image to the iMCU boundary nearest the
     # top or left (as the case may be).
-    def fix(self, a, b, lim, r, reverse):
+    def fix(self, a, b, lim, r, reverse, forced_size):
         """
         a, b: interval to fix
         lim: upper bound
         r: rounding size
         reverse: True to treat the upper bound as the origin
+        forced_size: if not None, returned size will be as close to this as possible
         """
         a, b = sorted((int(a), int(b)))
         if reverse:
@@ -268,6 +271,9 @@ class DragManagerBase(object):
                 a += r
         else:
             a = (a // r) * r
+
+        if forced_size is not None:
+            b = a + forced_size
 
         # A command line option specifies whether the left and bottom edges
         # of the picture should also be aligned on iMCU boundaries.
@@ -323,8 +329,8 @@ class DragManagerBase(object):
         self.set_crop (top, left, right, bottom)
 
     def set_crop(self, top, left, right, bottom):
-        self.top, self.bottom = self.fix(top, bottom, self.h, self.round_y, self.rotation in (3, 8))
-        self.left, self.right = self.fix(left, right, self.w, self.round_x, self.rotation in (3, 6))
+        self.top, self.bottom = self.fix(top, bottom, self.h, self.round_y, self.rotation in (3, 8), self.forced_height)
+        self.left, self.right = self.fix(left, right, self.w, self.round_x, self.rotation in (3, 6), self.forced_width)
         self.render()
 
     def get_image(self):
