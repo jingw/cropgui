@@ -241,6 +241,7 @@ class DragManager(DragManagerBase):
         i = g['image1']
         if not i:  # app shutting down
             return
+        scrolled_window = g['scrolled_window']
 
         if self.image is None:
             pixbuf = GdkPixbuf.Pixbuf.new_from_data('\0\0\0',
@@ -259,6 +260,7 @@ class DragManager(DragManagerBase):
             rendered = rendered.convert('RGB')
             monitor_scale = i.get_scale_factor()
             i.set_size_request(rendered.size[0] / monitor_scale, rendered.size[1] / monitor_scale)
+            scrolled_window.set_size_request(min(rendered.size[0], max_w)/ monitor_scale, min(rendered.size[1], max_h) / monitor_scale)
             try:
                 image_data = rendered.tostring()
             except:
@@ -293,7 +295,7 @@ class DragManager(DragManagerBase):
 display = gdk.Display().get_default()
 # TODO: get the monitor where the mouse is, not necessarily #0.
 wa = display.get_monitor(0).get_workarea()
-max_h = wa.height - 192
+max_h = wa.height - 400
 max_w = wa.width - 64
 
 def get_pointer(widget):
