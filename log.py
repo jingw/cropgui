@@ -31,8 +31,10 @@ screen_width = screen_height = None
 def screen_size():
     if not os.isatty(2): return 0, 0
     if platform.system() == 'Windows': return 80, 25
-    res = fcntl.ioctl(2, termios.TIOCGWINSZ, "\0" * 4)
-    return struct.unpack("hh", res)
+    winsz_struct = struct.pack('HHHH', 0, 0, 0, 0)
+    res = fcntl.ioctl(2, termios.TIOCGWINSZ, winsz_struct)
+    rows, cols, _, _ = struct.unpack('HHHH', res)
+    return rows, cols
 screen_width, screen_height = screen_size()
 
 last_width = 0
