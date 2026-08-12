@@ -12,7 +12,13 @@ default_flavor () {
 }
 
 site_packages () {
-    $PYTHON -c 'import distutils.sysconfig; print(distutils.sysconfig.get_python_lib())'
+    $PYTHON <<EOF
+import sysconfig
+if "deb_system" in sysconfig.get_scheme_names():
+    print(sysconfig.get_path("purelib", scheme="deb_system"))
+else:
+    print(sysconfig.get_path("purelib"))
+EOF
 }
 
 usage () {
