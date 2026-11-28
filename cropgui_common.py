@@ -279,7 +279,7 @@ class DragManagerBase(object):
         # of the picture should also be aligned on iMCU boundaries.
         # Note that if the image has been rotated the first pixel on this
         # axis may be in an incomplete iMCU block; deal with this.
-        if self.round_right_and_bottom:
+        if self.round_right_and_bottom and b < lim:
                 b = (b - a) // r * r + a
 
         return a, b
