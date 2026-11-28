@@ -447,7 +447,7 @@ class App:
         else: return e + "." + image_type
 
 parser = argparse.ArgumentParser(description="Losslessly crop images")
-parser.add_argument("-round-rb", default=False, action="store_true", dest="round_right_and_bottom", help="Round the right and bottom coordinates to MCU boundaries")
+parser.add_argument("--round-rb", default=True, action=argparse.BooleanOptionalAction, dest="round_right_and_bottom", help="Round the right and bottom coordinates to MCU boundaries")
 parser.add_argument("-W", "--width", type=int)
 parser.add_argument("-H", "--height", type=int)
 parser.add_argument('files', metavar='FILE', nargs='*', type=str, help="Files to be cropped")
